@@ -3,7 +3,7 @@
 An in-campus Lost & Found web application with a floating 3D glassmorphic UI, anti-fraud blind verification, and a tamper-resistant handover ledger.
 
 ## Live Demo
-- **Web App:** `https://sharmasheetal2444-maker.github.io/campus-lost-and-found/`
+- **Web App:** https://sharmasheetal2444-maker.github.io/campus-lost-and-found/
 
 ## Key Features
 - **Floating 3D Glassmorphic UI:** Smooth login stage, tab navigation, subtle 3D tilt interactions, and clean English-only interface.
