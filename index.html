@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Lost &amp; Found | In-Campus Blind Verification</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-layer"></div>
+  <div class="grid-mesh"></div>
+  <div class="float-glow glow-one"></div>
+  <div class="float-glow glow-two"></div>
+
+  <!-- FLOATING LOGIN STAGE -->
+  <section id="loginView" class="stage-center">
+    <div class="glass-card auth-float tilt-card">
+      <div class="crest">CLF</div>
+      <span class="pill-tag">In-Campus Application</span>
+      <h1>Campus Lost &amp; Found</h1>
+      <p class="subtitle">
+        Floating campus portal with 75%+ blind match scoring, copycat protection, attempt locks, and dual-key handover.
+      </p>
+
+      <form id="loginForm" class="form-stack">
+        <label class="input-group">
+          <span>Full Name *</span>
+          <input type="text" id="authName" required placeholder="e.g., Riya Verma" />
+        </label>
+        <label class="input-group">
+          <span>Campus Email or USN *</span>
+          <input type="text" id="authId" required placeholder="e.g., riya@campus.edu" />
+        </label>
+        <label class="input-group">
+          <span>Campus Role *</span>
+          <select id="authRole">
+            <option value="Student">Student</option>
+            <option value="Faculty / Staff">Faculty / Staff</option>
+            <option value="Campus Security">Campus Security Desk</option>
+          </select>
+        </label>
+        <button type="submit" class="btn-launch">Enter Campus Portal</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN CAMPUS WORKSPACE -->
+  <div id="appView" class="hidden">
+    <header class="topbar glass-card float-in">
+      <div class="brand-row">
+        <div class="crest crest-sm">CLF</div>
+        <div>
+          <strong>Campus Lost &amp; Found</strong>
+          <small>In-Campus Verification &bull; 75% Match Threshold</small>
+        </div>
+      </div>
+
+      <nav class="tab-bar">
+        <button type="button" class="tab-pill active" onclick="switchTab('lostTab', this)">Report Lost</button>
+        <button type="button" class="tab-pill" onclick="switchTab('foundTab', this)">Report Found</button>
+        <button type="button" class="tab-pill" onclick="switchTab('matchTab', this)">Blind Match Engine</button>
+        <button type="button" class="tab-pill" onclick="switchTab('ledgerTab', this)">Returned Ledger</button>
+      </nav>
+
+      <div class="user-controls">
+        <span id="sessionChip" class="user-chip">Student</span>
+        <button type="button" class="btn-outline" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <section class="metrics-grid">
+      <div class="glass-card metric-tile float-in">
+        <span>Open Lost Reports</span>
+        <strong id="kpiLost">0</strong>
+      </div>
+      <div class="glass-card metric-tile float-in">
+        <span>Vaulted Found Items</span>
+        <strong id="kpiFound">0</strong>
+      </div>
+      <div class="glass-card metric-tile float-in">
+        <span>Locked Claims</span>
+        <strong id="kpiLocked">0</strong>
+      </div>
+      <div class="glass-card metric-tile float-in">
+        <span>Returned Successfully</span>
+        <strong id="kpiReturned">0</strong>
+      </div>
+    </section>
+
+    <main class="canvas-wrap">
+      <!-- LOST TAB -->
+      <section id="lostTab" class="tab-view active">
+        <div class="glass-card panel-box float-in tilt-card">
+          <div class="panel-header">
+            <div>
+              <h2>Report a Lost Item</h2>
+              <p>Secret marks, contents, and proof photos are masked publicly so copycats cannot clone claims.</p>
+            </div>
+            <span class="badge-soft">Masked Feed</span>
+          </div>
+
+          <form id="lostForm" class="grid-two">
+            <label class="input-group">
+              <span>Category *</span>
+              <select id="lostCategory" required>
+                <option value="Phone">Mobile Phone</option>
+                <option value="Wallet">Wallet / Card Holder</option>
+                <option value="Laptop">Laptop / Tablet</option>
+                <option value="Keys">Keys / ID Lanyard</option>
+                <option value="Bag">Backpack</option>
+                <option value="Bottle">Water Bottle</option>
+              </select>
+            </label>
+            <label class="input-group">
+              <span>Brand &amp; Model (Private) *</span>
+              <input type="text" id="lostBrand" required placeholder="e.g., OnePlus 12R" />
+            </label>
+            <label class="input-group">
+              <span>Primary Color *</span>
+              <input type="text" id="lostColor" required placeholder="e.g., Iron Gray" />
+            </label>
+            <label class="input-group">
+              <span>Campus Spot *</span>
+              <input type="text" id="lostLocation" required placeholder="e.g., Main Library, Block B Lab" />
+            </label>
+            <label class="input-group">
+              <span>Date Lost *</span>
+              <input type="date" id="lostDate" required />
+            </label>
+            <label class="input-group">
+              <span>Unique Mark / Scratch / Sticker (Private) *</span>
+              <input type="text" id="lostMarks" required placeholder="e.g., small chip on bottom bezel" />
+            </label>
+            <label class="input-group span-two">
+              <span>Inside Contents / Wallpaper / Serial Hint (Private) *</span>
+              <input type="text" id="lostContents" required placeholder="e.g., library card, black cable" />
+            </label>
+            <label class="input-group span-two">
+              <span>Reference Photo (Optional, under 1 MB)</span>
+              <input type="file" id="lostPhoto" accept="image/*" />
+              <img id="lostPreview" class="thumb hidden" alt="Lost item preview" />
+            </label>
+            <div class="span-two">
+              <button type="submit" class="btn-launch">Publish Floating Lost Report</button>
+            </div>
+          </form>
+          <div id="lostToast" class="toast"></div>
+        </div>
+
+        <div class="glass-card panel-box float-in">
+          <div class="panel-header">
+            <h3>Campus Lost Feed (Secrets Hidden)</h3>
+            <span class="badge-muted">Anti-Copy Shield</span>
+          </div>
+          <div id="lostFeed" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- FOUND TAB -->
+      <section id="foundTab" class="tab-view">
+        <div class="glass-card panel-box float-in tilt-card">
+          <div class="panel-header">
+            <div>
+              <h2>Report a Found Item</h2>
+              <p>Found evidence stays blurred in the campus feed until blind verification reaches 75%+.</p>
+            </div>
+            <span class="badge-soft">Vaulted Entry</span>
+          </div>
+
+          <form id="foundForm" class="grid-two">
+            <label class="input-group">
+              <span>Category *</span>
+              <select id="foundCategory" required>
+                <option value="Phone">Mobile Phone</option>
+                <option value="Wallet">Wallet / Card Holder</option>
+                <option value="Laptop">Laptop / Tablet</option>
+                <option value="Keys">Keys / ID Lanyard</option>
+                <option value="Bag">Backpack</option>
+                <option value="Bottle">Water Bottle</option>
+              </select>
+            </label>
+            <label class="input-group">
+              <span>Observed Brand &amp; Model *</span>
+              <input type="text" id="foundBrand" required placeholder="e.g., OnePlus 12R" />
+            </label>
+            <label class="input-group">
+              <span>Primary Color *</span>
+              <input type="text" id="foundColor" required placeholder="e.g., Iron Gray" />
+            </label>
+            <label class="input-group">
+              <span>Campus Spot *</span>
+              <input type="text" id="foundLocation" required placeholder="e.g., Main Library, Block B Lab" />
+            </label>
+            <label class="input-group">
+              <span>Date Found *</span>
+              <input type="date" id="foundDate" required />
+            </label>
+            <label class="input-group">
+              <span>Observed Mark / Scratch / Sticker *</span>
+              <input type="text" id="foundMarks" required placeholder="e.g., small chip on bottom bezel" />
+            </label>
+            <label class="input-group span-two">
+              <span>Observed Contents / Wallpaper / Serial Hint *</span>
+              <input type="text" id="foundContents" required placeholder="e.g., library card, black cable" />
+            </label>
+            <label class="input-group span-two">
+              <span>Evidence Photo (Optional, under 1 MB)</span>
+              <input type="file" id="foundPhoto" accept="image/*" />
+              <img id="foundPreview" class="thumb hidden" alt="Found item preview" />
+            </label>
+            <div class="span-two">
+              <button type="submit" class="btn-launch">Store in Campus Vault</button>
+            </div>
+          </form>
+          <div id="foundToast" class="toast"></div>
+        </div>
+
+        <div class="glass-card panel-box float-in">
+          <div class="panel-header">
+            <h3>Vaulted Found Items</h3>
+            <span class="badge-muted">Blurred Proof</span>
+          </div>
+          <div id="foundFeed" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- BLIND MATCH TAB -->
+      <section id="matchTab" class="tab-view">
+        <div class="glass-card panel-box float-in tilt-card">
+          <div class="panel-header">
+            <div>
+              <h2>Blind Matchmaking Engine (75%+)</h2>
+              <p>Weighted semantic matching across marks, contents, brand, color, and proof photo.</p>
+            </div>
+            <span class="badge-soft">Max 3 Tries</span>
+          </div>
+
+          <div class="grid-two">
+            <label class="input-group">
+              <span>Select Vaulted Found Item</span>
+              <select id="claimFoundSelect" onchange="syncLockState()"></select>
+            </label>
+            <label class="input-group">
+              <span>Reference Lost Report (Optional)</span>
+              <select id="claimLostSelect"></select>
+            </label>
+          </div>
+
+          <div id="lockAlert" class="alert-lock hidden"></div>
+
+          <form id="claimForm" class="grid-two mt-16">
+            <label class="input-group">
+              <span>Brand &amp; Model (From Memory) *</span>
+              <input type="text" id="claimBrand" required placeholder="Type brand and model" />
+            </label>
+            <label class="input-group">
+              <span>Primary Color *</span>
+              <input type="text" id="claimColor" required placeholder="Type primary color" />
+            </label>
+            <label class="input-group">
+              <span>Unique Mark / Scratch / Sticker *</span>
+              <input type="text" id="claimMarks" required placeholder="Type physical mark" />
+            </label>
+            <label class="input-group">
+              <span>Inside Contents / Hint *</span>
+              <input type="text" id="claimContents" required placeholder="Type items inside" />
+            </label>
+            <label class="input-group span-two">
+              <span>Owner Proof Photo (Required) *</span>
+              <input type="file" id="claimPhoto" accept="image/*" required />
+              <img id="claimPreview" class="thumb hidden" alt="Claim proof preview" />
+            </label>
+            <div class="span-two">
+              <button type="submit" id="claimBtn" class="btn-launch">Compute Match Score</button>
+            </div>
+          </form>
+
+          <div id="matchCard" class="match-result hidden">
+            <div class="match-top">
+              <strong id="matchScore">0%</strong>
+              <span id="matchVerdict" class="verdict-pill">PENDING</span>
+            </div>
+            <div class="bar-track"><div id="barFill" class="bar-fill"></div></div>
+            <div id="scoreBreakdown" class="breakdown-box"></div>
+
+            <div id="photoPair" class="photo-pair hidden">
+              <div>
+                <small>Claimant Proof</small>
+                <img id="pairClaimImg" alt="Claimant proof" />
+              </div>
+              <div>
+                <small>Vault Evidence</small>
+                <img id="pairVaultImg" alt="Vault evidence" />
+              </div>
+            </div>
+
+            <div id="handoverBox" class="handover-box hidden">
+              <p class="otp-text">
+                Verified Match &bull; Handover OTP: <strong id="otpCode">------</strong>
+              </p>
+              <div class="meetup-grid">
+                <label class="input-group">
+                  <span>Meetup Location *</span>
+                  <select id="meetupSpot">
+                    <option value="Main Library Security Desk">Main Library Security Desk</option>
+                    <option value="Campus Gate 1 Guard Booth">Campus Gate 1 Guard Booth</option>
+                    <option value="Student Center Helpdesk">Student Center Helpdesk</option>
+                    <option value="Hostel Warden Office">Hostel Warden Office</option>
+                  </select>
+                </label>
+                <label class="input-group">
+                  <span>Meetup Time / Note</span>
+                  <input type="text" id="meetupNote" placeholder="e.g., Today 4:00 PM near reception" />
+                </label>
+              </div>
+              <div class="handover-grid mt-12">
+                <input type="text" id="otpInput" maxlength="6" placeholder="Enter 6-digit OTP" />
+                <input type="text" id="campusIdInput" placeholder="Verified Campus ID / USN" />
+                <button type="button" class="btn-confirm" onclick="confirmHandover()">Returned Successfully</button>
+              </div>
+              <div id="handoverToast" class="toast"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEDGER TAB -->
+      <section id="ledgerTab" class="tab-view">
+        <div class="glass-card panel-box float-in">
+          <div class="panel-header">
+            <div>
+              <h2>Returned Successfully Ledger</h2>
+              <p>Every confirmed campus meetup and handover appears here immediately.</p>
+            </div>
+            <span class="badge-soft" id="ledgerCountBadge">0 Records</span>
+          </div>
+          <div id="ledgerFeed" class="ledger-stack"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
